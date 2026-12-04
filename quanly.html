@@ -85,7 +85,7 @@ td.ds{min-width:240px;white-space:pre-wrap}
 .rb{display:flex;gap:6px}
 .rb button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-size:13px}
 .rb .x{color:var(--red)}
-@media(max-width:760px){
+@media screen and (max-width:760px){
  thead{display:none}
  table,tbody,tr,td{display:block}
  tr{padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -115,13 +115,19 @@ td.ds{min-width:240px;white-space:pre-wrap}
  #print h2{text-align:center;font-size:16pt;margin:14px 0 2px}
  #print .mo{text-align:center;font-style:italic;margin-bottom:10px}
  #print table{border-collapse:collapse;width:100%;font-size:9.5pt}
+ #print table{display:table!important;table-layout:auto}
+ #print thead{display:table-header-group!important}
+ #print tbody{display:table-row-group!important}
+ #print tr{display:table-row!important;padding:0;border:0}
+ #print th,#print td{display:table-cell!important}
  #print th,#print td{border:1px solid #000;padding:4px 5px;vertical-align:top;position:static}
  #print th{background:#e8e8e8!important;color:#000;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  #print td::before{content:none}
  #print tr{page-break-inside:avoid}
  #print .sig{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:18px;page-break-inside:avoid}
  #print .sig b{display:block;margin-top:4px}
- #print .sig i{display:block;height:70px}
+ #print .sig i{display:block;height:50px}
+ #print .sig span{display:block}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -344,7 +350,7 @@ $("pdfBtn").onclick=()=>{
   <div class="hd"><img src="${LOGO}" alt=""><div><b>CÔNG TY CỔ PHẦN TẬP ĐOÀN BIA SÀI GÒN BÌNH TÂY</b><br>NHÀ MÁY BIA SÀI GÒN HOÀNG QUỲNH<br><b>PHÒNG NẤU – LÊN MEN</b></div></div>
   <h2>SỔ NHẬT KÝ THEO DÕI TÌNH HÌNH THIẾT BỊ VÀ TIỂU TU</h2>
   <div class="mo">${esc(sub)}</div>
-  <table><thead><tr><th>STT</th><th>Ngày</th><th>Giờ</th><th>Dây chuyền</th><th>Cụm thiết bị</th><th>Thiết bị / Phụ kiện</th><th>Loại công việc</th><th>Mô tả tình trạng / Nội dung thực hiện</th><th>NV thực hiện</th><th>NV kiểm tra</th><th>Trạng thái</th></tr></thead>
+  <table style="table-layout:fixed"><colgroup><col style="width:3%"><col style="width:7%"><col style="width:4.5%"><col style="width:8%"><col style="width:8%"><col style="width:8.5%"><col style="width:9.5%"><col style="width:24.5%"><col style="width:10.5%"><col style="width:10.5%"><col style="width:6%"></colgroup><thead><tr><th>STT</th><th>Ngày</th><th>Giờ</th><th>Dây chuyền</th><th>Cụm thiết bị</th><th>Thiết bị / Phụ kiện</th><th>Loại công việc</th><th>Mô tả tình trạng / Nội dung thực hiện</th><th>NV thực hiện</th><th>NV kiểm tra</th><th>Trạng thái</th></tr></thead>
   <tbody>${list.length?list.map((r,i)=>`<tr><td style="text-align:center">${i+1}</td><td>${dd(r.t)}</td><td>${hh(r.t)}</td><td>${esc(r.line)}</td><td>${esc(r.grp)}</td><td>${esc(r.dev)}</td><td>${esc(r.job)}</td><td style="white-space:pre-wrap">${esc(r.desc)}</td><td>${esc(r.doers)}</td><td>${esc(r.checkers)}</td><td>${esc(r.st)}</td></tr>`).join(""):`<tr><td colspan="11" style="text-align:center;font-style:italic">Không có dữ liệu</td></tr>`}</tbody></table>
   <div class="sig"><div><br><b>NGƯỜI LẬP SỔ</b><span>(Ký, ghi rõ họ tên)</span><i></i></div><div><em>Ngày …… tháng …… năm ……</em><b>TRƯỞNG PHÒNG NẤU – LÊN MEN</b><span>(Ký, ghi rõ họ tên)</span><i></i></div></div>`;
  setTimeout(()=>window.print(),100);
