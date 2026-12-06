@@ -57,6 +57,13 @@ textarea.fld{min-height:160px;resize:vertical;line-height:1.5}
 .sec.bad{border-color:var(--red)}.sec.bad .err{display:block}
 .qk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .qk button{border:1px dashed var(--line);background:transparent;border-radius:8px;padding:4px 12px;min-height:38px;font-size:14px;cursor:pointer;color:var(--mute)}
+.mic{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.micb{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;border:2px solid var(--pri);background:var(--card);color:var(--pri);font-weight:700;font-size:16px;cursor:pointer}
+.micb svg{width:20px;height:20px}
+.micb.on{background:var(--pri);color:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 50%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.mich{font-size:14px;color:var(--mute);flex:1 1 200px}
+.mich i{color:var(--ink)}
 
 /* ===== Thông báo + thanh nút ===== */
 .msg{display:none;border-radius:14px;padding:14px 18px;margin:0 0 14px;border:1px solid}
@@ -134,6 +141,10 @@ textarea.fld{min-height:160px;resize:vertical;line-height:1.5}
   <h2><span class="num">6</span> Mô tả tình trạng / Nội dung thực hiện</h2>
   <p class="hint">Bấm gợi ý tình trạng (chọn được nhiều), rồi ghi tiếp việc đã làm, vật tư thay, kết quả chạy thử.</p>
   <textarea class="fld" id="desc" placeholder="VD: Bơm kêu lạ và lớn, rung tại gối đỡ. → Đã làm: thay bạc đạn 6205 + phớt, bổ sung dầu. Kết quả chạy thử: êm, không rò rỉ."></textarea>
+  <div class="mic">
+    <button type="button" class="micb" id="micBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><span>Nói để ghi</span></button>
+    <span class="mich" id="micHint">Bấm micro rồi nói tiếng Việt, chữ sẽ tự vào ô.</span>
+  </div>
   <p class="sub">Gợi ý tình trạng</p>
   <div class="chips" data-for="desc" data-mode="lines"></div>
   <p class="sub">Chèn nhanh</p>
@@ -232,6 +243,29 @@ const syncAll=()=>document.querySelectorAll(".chips").forEach(sync);
 
 $("qk").innerHTML=QK.map(q=>`<button type="button">+ ${esc(q.replace(/^→ /,"").replace(/:\s*$/,""))}</button>`).join("");
 $("qk").onclick=e=>{const b=e.target.closest("button");if(!b)return;const q=QK[[...$("qk").children].indexOf(b)];const t=$("desc");t.value=(t.value.trim()?t.value.replace(/\s*$/,"")+"\n":"")+q;t.focus();t.setSelectionRange(t.value.length,t.value.length);sync(document.querySelector('[data-for=desc]'))};
+
+/* Ghi âm giọng nói → chữ (tiếng Việt) */
+{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const btn=$("micBtn"),hint=$("micHint"),ta=$("desc");
+ if(!SR){btn.hidden=true;hint.textContent="Trình duyệt này chưa hỗ trợ ghi âm. Dùng nút micro trên bàn phím điện thoại để nói thay gõ.";}
+ else{
+  let rec=null,on=false,base="";
+  const stop=()=>{on=false;btn.classList.remove("on");btn.setAttribute("aria-pressed","false");btn.querySelector("span").textContent="Nói để ghi";if(rec)try{rec.stop()}catch(e){}};
+  btn.onclick=()=>{
+   if(on){stop();hint.textContent="Đã dừng. Bấm micro để nói tiếp.";return}
+   rec=new SR();rec.lang="vi-VN";rec.continuous=true;rec.interimResults=true;
+   base=ta.value.replace(/\s*$/,"");
+   rec.onresult=e=>{let fin="",tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;e.results[i].isFinal?fin+=t:tmp+=t}
+    if(fin){const s=fin.trim();base=(base?base+(/[.\n]$/.test(base)?"\n":", "):"")+s.charAt(0).toUpperCase()+s.slice(1);ta.value=base;sync(document.querySelector("[data-for=desc]"));$("s6").classList.remove("bad")}
+    hint.innerHTML=tmp?"Đang nghe: <i>"+esc(tmp)+"</i>":"Đang nghe… nói xong bấm Dừng.";};
+   rec.onerror=e=>{stop();hint.textContent=e.error==="not-allowed"||e.error==="service-not-allowed"?"Chưa cho phép micro. Bấm biểu tượng ổ khoá trên thanh địa chỉ, chọn Cho phép micro.":e.error==="no-speech"?"Không nghe thấy tiếng. Bấm micro và nói lại.":"Lỗi ghi âm ("+e.error+"). Thử lại hoặc dùng micro trên bàn phím.";};
+   rec.onend=()=>{if(on){try{rec.start()}catch(e){stop()}}};
+   try{rec.start();on=true;btn.classList.add("on");btn.setAttribute("aria-pressed","true");btn.querySelector("span").textContent="Dừng";hint.textContent="Đang nghe… nói xong bấm Dừng."}
+   catch(e){hint.textContent="Không bật được micro."}
+  };
+ }
+}
 
 /* Đọc + kiểm tra */
 const read=()=>({t:(auto?new Date():new Date($("tVal").value)).getTime(),line:$("line").value.trim(),grp:$("grp").value.trim(),dev:$("dev").value.trim(),job:$("job").value.trim(),desc:$("desc").value.trim(),doers:split($("doers").value).join(", "),checkers:split($("checkers").value).join(", "),st:$("st").value.trim()});
